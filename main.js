@@ -8,10 +8,8 @@ const { createClient } = supabase;
 const sb = createClient(SUPABASE_URL, SUPABASE_ANON_KEY); // [web:265][web:267]
 // ================================================
 
-// === Telegram Bot config (можно позже унести на бэкенд) ===
-const BOT_TOKEN = '7663338786:AAGQDIhkk6qfc5fC0_1pzgEqDNRmbuYKMhw';
-const CHAT_ID = '-1003426702319'; // канал "Склад QR Notes"
-// ============================
+// Telegram notifications run on the server after a database INSERT.
+// See TELEGRAM_SERVER.md. Never put a bot token in browser code.
 
 let html5QrCode = null;
 
@@ -27,28 +25,6 @@ function initializeApp() {
     initializeModals();
     lazyLoadImages();
     handleConnectivity();
-}
-
-// Отправка сообщения в Telegram
-async function sendToTelegram(text) {
-    const url = `https://api.telegram.org/bot${BOT_TOKEN}/sendMessage`;
-    const payload = {
-        chat_id: CHAT_ID,
-        text,
-        parse_mode: 'HTML'
-    };
-
-    const res = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-    });
-
-    const data = await res.json();
-    if (!data.ok) {
-        console.error('Telegram error:', data);
-        throw new Error(data.description || 'Telegram API error');
-    }
 }
 
 // Обработчики формы
@@ -167,8 +143,6 @@ async function handleFormSubmit(e) {
         const noteId = data.id;
 
         // 2. Шлём в Telegram
-        const tgText = `📝 Новая заметка\n\nID: <code>${noteId}</code>\n\n${text.trim()}`;
-        await sendToTelegram(tgText);
 
         // 3. Делаем короткий URL для QR: view.html?id=123
         const baseUrl = 'https://mikawo846.github.io/qr-warehouse-bot';
